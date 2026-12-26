@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LockerVault Epic Locker Importer
 // @namespace    https://skycloudi.github.io/Fortnite/
-// @version      1.1.0
+// @version      1.2.0
 // @description  Import owned Fortnite cosmetics into LockerVault using Epic Device Code login.
 // @match        https://skycloudi.github.io/Fortnite/*
 // @grant        GM_xmlhttpRequest
@@ -22,6 +22,8 @@
   'use strict';
 
   if (window.top !== window.self || document.getElementById('lv-epic-importer')) return;
+
+  window.postMessage({source:'lockervault-epic-helper',type:'READY'},location.origin);
 
   const EPIC = 'https://account-public-service-prod.ol.epicgames.com';
   const FORTNITE = 'https://fortnite-public-service-prod11.ol.epicgames.com';
