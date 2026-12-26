@@ -1,37 +1,23 @@
-# LockerVault Epic Locker Importer
+# LockerVault — Epic Locker Sync
 
-This repository includes an optional desktop userscript that reads the signed-in user's Fortnite cosmetic profiles and imports matching cosmetic IDs into the LockerVault page.
+The browser helper is a one-time desktop setup. After it is installed, the LockerVault page has a single **Continue with Epic Games** button. Press it, approve sign-in on Epic's official website, and the helper automatically reads the Fortnite `athena` and `common_core` profiles and matches cosmetics in the catalogue. There is no separate floating importer panel or manual JSON upload flow.
 
-## Install (desktop only)
+## One-time setup
 
-1. Open Chrome, Edge, or Firefox on Windows/macOS/Linux.
-2. Install the Tampermonkey browser extension from its official browser-extension store.
-3. Open this raw userscript URL:
-   https://raw.githubusercontent.com/SkyCloudi/Fortnite/main/locker-importer.user.js
-4. Tampermonkey should show the install screen. Review the code and choose **Install**.
-5. Open or refresh https://skycloudi.github.io/Fortnite/
-6. Use the **LOCKERVAULT EPIC SYNC** panel in the bottom-right corner.
-7. Click **Connect Epic Account**, approve sign-in on the official Epic website, return to LockerVault, then click **Import Locker**.
+1. Install Tampermonkey in Chrome, Edge, or Firefox on desktop: https://www.tampermonkey.net/
+2. Open the raw helper script: https://raw.githubusercontent.com/SkyCloudi/Fortnite/main/locker-importer.user.js
+3. Install it in Tampermonkey.
+4. Open or refresh https://skycloudi.github.io/Fortnite/.
+5. Press **Continue with Epic Games** and approve access on Epic's official sign-in page.
 
-If the Epic login tab does not open, allow popups for the LockerVault site and try again.
+## Important limitations
 
-## Security
+- A website cannot silently install a browser extension or userscript. The one-time Tampermonkey installation must be approved by the user.
+- The helper is currently desktop-browser only; iPhone/iPad Safari does not run this userscript flow.
+- Epic's game profile endpoint is not a documented public Locker API and may change or restrict third-party access.
+- The integration is read-only: it does not equip, purchase, or modify items.
+- Epic access tokens stay in the userscript's tab memory and are cleared after the sync or when the page closes. Only cosmetic IDs are posted to the LockerVault page.
+- Items absent from the current catalogue cannot be displayed as matched cosmetics.
+- This flow has not yet been confirmed against a real Epic account; first live testing is still required.
 
-- Epic credentials are entered only on Epic's official website.
-- The userscript uses Epic's Device Code flow and makes read-only Fortnite profile requests.
-- The access token stays in the browser tab's userscript memory. It is not sent to the LockerVault website, GitHub Pages, or a third-party server.
-- The script sends only the list of cosmetic template IDs to the LockerVault page using same-origin postMessage.
-- The token is cleared after import or when the page is closed. Disconnect also clears it.
-- Review the complete userscript before installing. Never install a modified copy from an unknown source.
-
-## Limitations
-
-- Desktop browsers are required. iPhone/iPad and most mobile browsers do not support this userscript workflow.
-- This reads Epic's Fortnite game profile endpoints used by the game; it is not an official public third-party Locker API and may stop working if Epic changes access.
-- Only items that match the current LockerVault cosmetics catalogue can be displayed. Some banners, vehicles, LEGO, Festival, or newly released cosmetics may not be represented in the catalogue yet.
-- The importer does not buy, equip, modify, or otherwise write anything to the Epic account.
-- Epic account authorization and profile availability can vary. HTTP errors are shown in the importer panel.
-
-## Attribution
-
-The Device Code authentication and Fortnite QueryProfile request pattern were adapted from the MIT-licensed [Fortnite.gg Locker Importer by ItsReepze](https://github.com/ItsReepze/fngg-locker-importer). This LockerVault importer is an independent implementation and does not send data to Fortnite.gg.
+The Epic Device Code and QueryProfile approach is adapted from the MIT-licensed Fortnite.gg Locker Importer by ItsReepze: https://github.com/ItsReepze/fngg-locker-importer.
