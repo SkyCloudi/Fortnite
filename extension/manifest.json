@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "LockerVault — Fortnite Locker Sync",
+  "version": "1.0.0",
+  "description": "Connect your Epic Games account and import your Fortnite locker into LockerVault.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://skycloudi.github.io/Fortnite/*",
+    "https://account-public-service-prod.ol.epicgames.com/*",
+    "https://fortnite-public-service-prod11.ol.epicgames.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://skycloudi.github.io/Fortnite/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "LockerVault — Connected"
+  }
+}
