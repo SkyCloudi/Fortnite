@@ -104,7 +104,7 @@
       expiresAt = Date.now() + (Number(device.data.expires_in) || 600) * 1000;
       const verify = device.data.verification_uri_complete || device.data.verification_uri;
       status('Approve the sign-in on Epic’s official page. Waiting for confirmation…');
-      window.open(verify, '_blank', 'noopener');
+      const loginLink = document.createElement('a');\n      loginLink.href = verify;\n      loginLink.target = '_blank';\n      loginLink.rel = 'noopener';\n      loginLink.textContent = 'Open Epic sign-in';\n      loginLink.style.cssText = 'display:inline-block;margin-left:6px;color:#93c5fd;text-decoration:underline;font-weight:700';\n      $('lv-status').append(' ', loginLink);
       pollTimer = setInterval(pollLogin, LOGIN_INTERVAL);
     } catch (e) {
       status(e.message || 'Could not start Epic sign-in.');
