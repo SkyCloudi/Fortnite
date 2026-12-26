@@ -106,7 +106,13 @@
       const verify = device.data.verification_uri_complete || device.data.verification_uri;
       if (loginWindow) { loginWindow.location.href = verify; } else { window.postMessage({source:'lockervault-epic-helper',type:'LOGIN_URL',url:verify},location.origin); }
       status('Epic sign-in opened. Approve access on Epic’s official website…');
-      const loginLink = document.createElement('a');\n      loginLink.href = verify;\n      loginLink.target = '_blank';\n      loginLink.rel = 'noopener';\n      loginLink.textContent = 'Open Epic sign-in';\n      loginLink.style.cssText = 'display:inline-block;margin-left:6px;color:#93c5fd;text-decoration:underline;font-weight:700';\n      $('lv-status').append(' ', loginLink);
+      const loginLink = document.createElement('a');
+      loginLink.href = verify;
+      loginLink.target = '_blank';
+      loginLink.rel = 'noopener';
+      loginLink.textContent = 'Open Epic sign-in';
+      loginLink.style.cssText = 'display:inline-block;margin-left:6px;color:#93c5fd;text-decoration:underline;font-weight:700';
+      $('lv-status').append(' ', loginLink);
       pollTimer = setInterval(pollLogin, LOGIN_INTERVAL);
     } catch (e) {
       status(e.message || 'Could not start Epic sign-in.');
