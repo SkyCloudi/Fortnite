@@ -27,10 +27,16 @@ const refreshSetup=()=>{
 };
 $('tampermonkeyLink').addEventListener('click',()=>{setupState.tampermonkey=true;try{localStorage.setItem('lv_tm_step','1')}catch(_){}refreshSetup();});
 $('installScriptLink').addEventListener('click',()=>{
- $('stepHint2').textContent='Tampermonkey should open an installation tab. Press Install there, return here, then refresh this page.';
+ try{sessionStorage.setItem('lv_install_pending','1')}catch(_){}
+ $('stepHint2').textContent='Install the helper in Tampermonkey. When you return here, LockerVault will refresh and check it automatically.';
  $('setupProgress').textContent='INSTALLING HELPER';
  $('catalogState').hidden=false;
- $('catalogState').textContent='Finish the installation in the Tampermonkey tab, return to LockerVault, and refresh this page to continue.';
+ $('catalogState').textContent='Complete the installation in the Tampermonkey tab, then return to this tab. LockerVault will refresh automatically.';
+});
+window.addEventListener('focus',()=>{
+ let pending=false;
+ try{pending=sessionStorage.getItem('lv_install_pending')==='1';if(pending)sessionStorage.removeItem('lv_install_pending')}catch(_){}
+ if(pending)setTimeout(()=>location.reload(),500);
 });
 if(localStorage.getItem('lv_tm_step')==='1')setupState.tampermonkey=true;
 refreshSetup();
