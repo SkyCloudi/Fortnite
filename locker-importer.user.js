@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LockerVault Epic Locker Importer
 // @namespace    https://skycloudi.github.io/Fortnite/
-// @version      1.0.0
+// @version      1.1.0
 // @description  Import owned Fortnite cosmetics into LockerVault using Epic Device Code login.
 // @match        https://skycloudi.github.io/Fortnite/*
 // @grant        GM_xmlhttpRequest
@@ -59,7 +59,7 @@
     <small>Your Epic password is entered only on Epic's official website. The access token stays in this tab and is cleared after import.</small>`;
   const style = document.createElement('style');
   style.textContent = `
-    #lv-epic-importer{position:fixed;z-index:2147483646;right:18px;bottom:18px;width:min(330px,calc(100vw - 36px));padding:16px;border:1px solid #34415d;border-radius:14px;background:#0c1220;color:#eef3ff;box-shadow:0 12px 45px #0009;font:14px/1.45 system-ui,sans-serif}
+    #lv-epic-importer{display:none!important;position:fixed;z-index:2147483646;right:18px;bottom:18px;width:min(330px,calc(100vw - 36px));padding:16px;border:1px solid #34415d;border-radius:14px;background:#0c1220;color:#eef3ff;box-shadow:0 12px 45px #0009;font:14px/1.45 system-ui,sans-serif}
     #lv-epic-importer .lv-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:1px}
     #lv-epic-importer .lv-head span{color:#60a5fa}
     #lv-epic-importer p{color:#c0cbe0;min-height:40px}
@@ -74,7 +74,7 @@
   document.body.append(panel);
 
   const $ = id => panel.querySelector('#' + id);
-  const status = message => { $('lv-status').textContent = message; };
+  const status = message => { $('lv-status').textContent = message; window.postMessage({source:'lockervault-epic-helper',type:'STATUS',message},location.origin); };
   const buttons = (connected, working = false) => {
     $('lv-connect').disabled = connected || working;
     $('lv-import').disabled = !connected || working;
@@ -85,6 +85,7 @@
   async function startLogin() {
     if (busy) return;
     busy = true;
+    const loginWindow = window.open('about:blank', '_blank');
     $('lv-connect').disabled = true;
     status('Contacting Epic Games…');
     try {
@@ -103,7 +104,8 @@
       deviceCode = device.data.device_code;
       expiresAt = Date.now() + (Number(device.data.expires_in) || 600) * 1000;
       const verify = device.data.verification_uri_complete || device.data.verification_uri;
-      status('Approve the sign-in on Epic’s official page. Waiting for confirmation…');
+      if (loginWindow) { loginWindow.location.href = verify; } else { window.postMessage({source:'lockervault-epic-helper',type:'LOGIN_URL',url:verify},location.origin); }
+      status('Epic sign-in opened. Approve access on Epic’s official website…');
       const loginLink = document.createElement('a');\n      loginLink.href = verify;\n      loginLink.target = '_blank';\n      loginLink.rel = 'noopener';\n      loginLink.textContent = 'Open Epic sign-in';\n      loginLink.style.cssText = 'display:inline-block;margin-left:6px;color:#93c5fd;text-decoration:underline;font-weight:700';\n      $('lv-status').append(' ', loginLink);
       pollTimer = setInterval(pollLogin, LOGIN_INTERVAL);
     } catch (e) {
@@ -129,8 +131,9 @@
         accessToken = r.data.access_token;
         accountId = r.data.account_id;
         deviceCode = null;
-        status('Connected to Epic. You can now import your locker.');
-        buttons(true); busy = false;
+        status('Epic account verified. Reading your Fortnite locker automatically…');
+        busy = false;
+        await importLocker();
       } else if (r.data && /expired/i.test(r.data.errorCode || r.data.error || '')) {
         clearInterval(pollTimer); pollTimer = null; deviceCode = null;
         status('The Epic login code expired. Please connect again.');
@@ -204,6 +207,8 @@
     buttons(false);
   }
 
+  const epicButton = document.getElementById('epicLoginBtn');
+  if (epicButton) epicButton.addEventListener('click', startLogin);
   $('lv-connect').onclick = startLogin;
   $('lv-import').onclick = importLocker;
   $('lv-logout').onclick = logout;
