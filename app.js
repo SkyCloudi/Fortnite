@@ -26,6 +26,12 @@ const refreshSetup=()=>{
  $('setupProgress').textContent=setupState.helperReady?'READY FOR EPIC':setupState.tampermonkey?'STEP 2 OF 3':'STEP 1 OF 3';
 };
 $('tampermonkeyLink').addEventListener('click',()=>{setupState.tampermonkey=true;try{localStorage.setItem('lv_tm_step','1')}catch(_){}refreshSetup();});
+$('installScriptLink').addEventListener('click',()=>{
+ $('stepHint2').textContent='Tampermonkey should open an installation tab. Press Install there, return here, then refresh this page.';
+ $('setupProgress').textContent='INSTALLING HELPER';
+ $('catalogState').hidden=false;
+ $('catalogState').textContent='Finish the installation in the Tampermonkey tab, return to LockerVault, and refresh this page to continue.';
+});
 if(localStorage.getItem('lv_tm_step')==='1')setupState.tampermonkey=true;
 refreshSetup();
 if(epicLoginBtn) epicLoginBtn.onclick=()=>{$('catalogState').hidden=false;$('catalogState').textContent='Starting Epic sign-in…';$('statusText').textContent='WAITING FOR EPIC';};
