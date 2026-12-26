@@ -68,6 +68,8 @@ export default {
         const body = new URLSearchParams({
           grant_type: "authorization_code",
           code,
+          redirect_uri: callback,
+          scope: "basic_profile",
           ...(env.EPIC_DEPLOYMENT_ID ? { deployment_id: env.EPIC_DEPLOYMENT_ID } : {})
         });
         const credentials = btoa(env.EPIC_CLIENT_ID + ":" + env.EPIC_CLIENT_SECRET);
